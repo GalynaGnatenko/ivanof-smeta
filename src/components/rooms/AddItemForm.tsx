@@ -53,9 +53,14 @@ export function AddItemForm({ projectId, room, kind, catalog, onDone }: AddItemF
     } else {
       setCatalogId("custom");
       setName(result.rest || text);
+      // Цену от прошлой позиции не оставляем — для своей работы её вводят сами.
+      setPrice("");
+      setWaste("0");
     }
     if (result.qty !== null) setQty(formatNumber(result.qty));
-    const found = result.item ? `нашла «${result.item.name}»` : "в каталоге нет — записала как свою позицию";
+    const found = result.item
+      ? `нашла «${result.item.name}»`
+      : `в каталоге нет — записала как свою позицию, впишите цену${result.similar ? ` (похожее в каталоге: «${result.similar.name}»)` : ""}`;
     setHeard(`Услышала: «${text}» — ${found}${result.qty !== null ? `, ${formatNumber(result.qty)}` : ""}. Проверьте поля.`);
   }
 

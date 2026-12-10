@@ -2,7 +2,10 @@ import type { CatalogItem } from "./types";
 
 /** Результат разбора фразы: позиция из каталога (если нашлась), количество и остаток текста. */
 export interface VoiceParseResult {
+  /** Позиция каталога, если совпали ВСЕ сказанные слова. */
   item: CatalogItem | null;
+  /** Похожая позиция, если совпала только часть слов (сами не выбираем — только подсказываем). */
+  similar: CatalogItem | null;
   qty: number | null;
   /** Слова без числа и единиц — название для «своей позиции». */
   rest: string;
@@ -81,19 +84,24 @@ export function parseVoice(text: string, options: CatalogItem[]): VoiceParseResu
 
   let best: CatalogItem | null = null;
   let bestScore = 0;
+  let bestMatched = 0;
   for (const option of options) {
     const nameWords = words(option.name);
-    let score = meaningful.filter((w) => nameWords.some((n) => sameStem(w, n))).length;
+    const matched = meaningful.filter((w) => nameWords.some((n) => sameStem(w, n))).length;
+    let score = matched;
     // При равенстве важнее первое слово: «покраска стен» → «Покраска стен», а не «Шпаклёвка … под покраску».
     if (score > 0 && meaningful[0] && sameStem(meaningful[0], nameWords[0])) score += 0.5;
     if (score > bestScore) {
       best = option;
       bestScore = score;
+      bestMatched = matched;
     }
   }
 
+  // «укладка кафеля» не должна стать «Укладкой паркета»: выбираем позицию, только если совпали все слова.
+  const exact = best !== null && bestMatched === meaningful.length;
   const rest = meaningful.join(" ");
-  return { item: best, qty: qty !== null && qty > 0 ? qty : null, rest: rest.charAt(0).toUpperCase() + rest.slice(1) };
+  return { item: exact ? best : null, similar: exact ? null : best, qty: qty !== null && qty > 0 ? qty : null, rest: rest.charAt(0).toUpperCase() + rest.slice(1) };
 }
 
 /** Числа во фразе по порядку: позиция в списке слов и значение. */
