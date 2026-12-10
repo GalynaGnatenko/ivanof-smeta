@@ -10,6 +10,8 @@ import { formatEuro, formatNumber } from "@/lib/format";
 import { addItem } from "@/lib/store";
 import type { CatalogItem, ItemKind, Room } from "@/lib/types";
 import { isPositive, parseNumber } from "@/lib/validation";
+import { parseVoice } from "@/lib/voiceParse";
+import { VoiceButton } from "./VoiceButton";
 
 interface AddItemFormProps {
   projectId: string;
@@ -29,6 +31,7 @@ export function AddItemForm({ projectId, room, kind, catalog, onDone }: AddItemF
   const [waste, setWaste] = useState(initial ? String(initial.wastePct) : "0");
   const [qty, setQty] = useState(formatNumber(room.floorArea));
   const [touched, setTouched] = useState(false);
+  const [heard, setHeard] = useState<string | null>(null);
 
   function pick(id: string) {
     setCatalogId(id);
@@ -41,6 +44,19 @@ export function AddItemForm({ projectId, room, kind, catalog, onDone }: AddItemF
     } else {
       setName("");
     }
+  }
+
+  function applyVoice(text: string) {
+    const result = parseVoice(text, options);
+    if (result.item) {
+      pick(result.item.id);
+    } else {
+      setCatalogId("custom");
+      setName(result.rest || text);
+    }
+    if (result.qty !== null) setQty(formatNumber(result.qty));
+    const found = result.item ? `нашла «${result.item.name}»` : "в каталоге нет — записала как свою позицию";
+    setHeard(`Услышала: «${text}» — ${found}${result.qty !== null ? `, ${formatNumber(result.qty)}` : ""}. Проверьте поля.`);
   }
 
   const parsed = { qty: parseNumber(qty), price: parseNumber(price), waste: waste.trim() === "" ? 0 : parseNumber(waste) };
@@ -70,6 +86,13 @@ export function AddItemForm({ projectId, room, kind, catalog, onDone }: AddItemF
     <Card className="p-4">
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <h2 className="text-base font-semibold">{kind === "work" ? "Новая работа" : "Новый материал"}</h2>
+
+        <VoiceButton onText={applyVoice} />
+        {heard && (
+          <p role="status" className="rounded-xl bg-accent-soft px-3 py-2 text-sm">
+            {heard}
+          </p>
+        )}
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="catalog-item" className="text-xs text-muted">

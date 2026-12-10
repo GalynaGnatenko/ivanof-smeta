@@ -36,7 +36,7 @@ ivanof-smeta/
     │   ├── layout/             # AppHeader, NavLinks, NavList
     │   ├── ui/                 # Button, Card, TextField, ChipGroup, Switch, PageHeader…
     │   ├── projects/           # ProjectsScreen, ProjectCard, NewProjectForm, ProjectScreen, RoomRow, NewRoomForm
-    │   ├── rooms/              # RoomScreen, LineItemRow, AddItemForm
+    │   ├── rooms/              # RoomScreen, LineItemRow, AddItemForm, VoiceButton
     │   ├── estimate/           # EstimateScreen, EstimateDocument
     │   └── catalog/            # CatalogScreen, CatalogRow
     └── lib/                    # Бизнес-логика, без UI
@@ -48,6 +48,8 @@ ivanof-smeta/
         ├── useAppState.ts      # React-хук подписки на хранилище
         ├── format.ts           # € 12 345, 9,7, даты
         ├── validation.ts       # Разбор чисел «8,4» / «8.4»
+        ├── speech.ts           # Распознавание речи браузером (бесплатно)
+        ├── voiceParse.ts       # Фраза → позиция каталога + количество
         ├── navigation.ts       # Пункты меню
         ├── cities.ts           # Города Черногории
         └── id.ts               # Генерация id
@@ -100,10 +102,18 @@ ivanof-smeta/
 - Офлайн-режима (service worker) нет: для работы нужен интернет при открытии.
 - Данные хранятся на каждом телефоне отдельно, пока нет базы данных.
 
+## 5б. Голосовой ввод (бесплатный)
+
+- Кнопка «Сказать голосом» в форме позиции (`VoiceButton`). Одна фраза — одна позиция.
+- Речь → текст: встроенное распознавание браузера (`speech.ts`, Chrome на Android, Safari на iPhone). Без ключей и оплаты. Если браузер не умеет — кнопка скрыта, остаётся микрофон клавиатуры.
+- Текст → позиция: `voiceParse.ts` без ИИ. Ищет число (цифрами или словами до 999) и сравнивает слова с названиями каталога по началу слова (латиница переводится в кириллицу: Calacatta ≈ калакатта). Не нашлось — «Своя позиция» с услышанными словами.
+- Пользователь всегда проверяет поля и нажимает «Добавить» сам.
+
 ## 6. Что ещё не реализовано
 
 - **База данных и вход по паролю** (Supabase) — сейчас данные только в браузере устройства.
 - **Загрузка плана / спецификации и распознавание ИИ** (Claude API).
+- **Умная диктовка с ИИ** — несколько позиций одной фразой (Claude API).
 - **Офлайн-режим PWA** (service worker).
 - **Логотип, реквизиты (PIB), нумерация смет.**
 - **Редактирование** уже добавленных позиций, помещений и названия объекта (сейчас — удалить и добавить заново).
