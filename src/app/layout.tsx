@@ -9,6 +9,8 @@ const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["lati
 export const metadata: Metadata = {
   title: "Ivanof company — Смета",
   description: "Сметы на ремонтно-строительные работы в Черногории.",
+  applicationName: "Ivanof Смета",
+  appleWebApp: { capable: true, title: "Ivanof Смета", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = {
