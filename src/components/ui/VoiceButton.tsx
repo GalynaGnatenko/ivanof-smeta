@@ -6,12 +6,14 @@ import { isSpeechSupported, listenOnce } from "@/lib/speech";
 interface VoiceButtonProps {
   /** Распознанная фраза. */
   onText: (text: string) => void;
+  /** Подсказка под кнопкой: что сказать. */
+  example: string;
 }
 
 const noopSubscribe = () => () => {};
 
 /** Кнопка «Сказать голосом»: слушает одну фразу и отдаёт текст. */
-export function VoiceButton({ onText }: VoiceButtonProps) {
+export function VoiceButton({ onText, example }: VoiceButtonProps) {
   const supported = useSyncExternalStore(noopSubscribe, isSpeechSupported, () => false);
   const [listening, setListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +54,7 @@ export function VoiceButton({ onText }: VoiceButtonProps) {
         {listening ? "Слушаю… нажмите, чтобы остановить" : "Сказать голосом"}
       </button>
       <p className={`text-xs ${error ? "text-danger" : "text-muted"}`}>
-        {error ?? "Например: «калакатта двадцать четыре» или «стяжка 18»"}
+        {error ?? example}
       </p>
     </div>
   );

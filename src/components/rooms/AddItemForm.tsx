@@ -11,7 +11,7 @@ import { addItem } from "@/lib/store";
 import type { CatalogItem, ItemKind, Room } from "@/lib/types";
 import { isPositive, parseNumber } from "@/lib/validation";
 import { parseVoice } from "@/lib/voiceParse";
-import { VoiceButton } from "./VoiceButton";
+import { VoiceButton } from "@/components/ui/VoiceButton";
 
 interface AddItemFormProps {
   projectId: string;
@@ -87,7 +87,7 @@ export function AddItemForm({ projectId, room, kind, catalog, onDone }: AddItemF
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <h2 className="text-base font-semibold">{kind === "work" ? "Новая работа" : "Новый материал"}</h2>
 
-        <VoiceButton onText={applyVoice} />
+        <VoiceButton onText={applyVoice} example="Например: «калакатта двадцать четыре» или «стяжка 18»" />
         {heard && (
           <p role="status" className="rounded-xl bg-accent-soft px-3 py-2 text-sm">
             {heard}

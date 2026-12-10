@@ -34,9 +34,9 @@ ivanof-smeta/
     │   └── catalog/page.tsx    # Каталог цен
     ├── components/             # UI, один компонент — один файл
     │   ├── layout/             # AppHeader, NavLinks, NavList
-    │   ├── ui/                 # Button, Card, TextField, ChipGroup, Switch, PageHeader…
+    │   ├── ui/                 # Button, Card, TextField, ChipGroup, Switch, PageHeader, VoiceButton…
     │   ├── projects/           # ProjectsScreen, ProjectCard, NewProjectForm, ProjectScreen, RoomRow, NewRoomForm
-    │   ├── rooms/              # RoomScreen, LineItemRow, AddItemForm, VoiceButton
+    │   ├── rooms/              # RoomScreen, LineItemRow, AddItemForm
     │   ├── estimate/           # EstimateScreen, EstimateDocument
     │   └── catalog/            # CatalogScreen, CatalogRow
     └── lib/                    # Бизнес-логика, без UI
@@ -104,7 +104,7 @@ ivanof-smeta/
 
 ## 5б. Голосовой ввод (бесплатный)
 
-- Кнопка «Сказать голосом» в форме позиции (`VoiceButton`). Одна фраза — одна позиция.
+- Кнопка «Сказать голосом» (`components/ui/VoiceButton`) в форме позиции и в форме помещения. Одна фраза — одна позиция или одно помещение («ванная пол 22 стены 64»).
 - Речь → текст: встроенное распознавание браузера (`speech.ts`, Chrome на Android, Safari на iPhone). Без ключей и оплаты. Если браузер не умеет — кнопка скрыта, остаётся микрофон клавиатуры.
 - Текст → позиция: `voiceParse.ts` без ИИ. Ищет число (цифрами или словами до 999) и сравнивает слова с названиями каталога по началу слова (латиница переводится в кириллицу: Calacatta ≈ калакатта). Не нашлось — «Своя позиция» с услышанными словами.
 - Пользователь всегда проверяет поля и нажимает «Добавить» сам.

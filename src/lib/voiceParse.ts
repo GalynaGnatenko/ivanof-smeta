@@ -95,3 +95,57 @@ export function parseVoice(text: string, options: CatalogItem[]): VoiceParseResu
   const rest = meaningful.join(" ");
   return { item: best, qty: qty !== null && qty > 0 ? qty : null, rest: rest.charAt(0).toUpperCase() + rest.slice(1) };
 }
+
+/** Числа во фразе по порядку: позиция в списке слов и значение. */
+function numbersIn(tokens: string[]): { index: number; value: number }[] {
+  const result: { index: number; value: number }[] = [];
+  let i = 0;
+  while (i < tokens.length) {
+    const t = tokens[i].replace(/[.,]$/, "");
+    if (/^\d+([.,]\d+)?$/.test(t)) {
+      result.push({ index: i, value: Number(t.replace(",", ".")) });
+      i++;
+      continue;
+    }
+    if (UNITS[tokens[i]] !== undefined) {
+      const start = i;
+      let sum = 0;
+      while (i < tokens.length && UNITS[tokens[i]] !== undefined) sum += UNITS[tokens[i++]];
+      result.push({ index: start, value: sum });
+      continue;
+    }
+    i++;
+  }
+  return result;
+}
+
+const isFloorWord = (t: string) => t === "пол" || t === "пола" || t === "полу";
+const isWallWord = (t: string) => t.startsWith("стен");
+
+/** Разбирает фразу для помещения: «ванная пол двадцать два стены шестьдесят четыре». */
+export function parseRoomVoice(text: string): { name: string; floor: number | null; walls: number | null } {
+  const raw = text.trim().split(/\s+/);
+  const tokens = raw.map((w) => normalize(w).replace(/[^0-9а-я.,]/g, ""));
+  const numbers = numbersIn(tokens);
+
+  let floor: number | null = null;
+  let walls: number | null = null;
+  const unassigned: number[] = [];
+  for (const n of numbers) {
+    let keyword: "floor" | "walls" | null = null;
+    for (let k = n.index - 1; k >= 0 && k >= n.index - 3; k--) {
+      if (isFloorWord(tokens[k])) { keyword = "floor"; break; }
+      if (isWallWord(tokens[k])) { keyword = "walls"; break; }
+    }
+    if (keyword === "floor" && floor === null) floor = n.value;
+    else if (keyword === "walls" && walls === null) walls = n.value;
+    else unassigned.push(n.value);
+  }
+  // Без слов «пол»/«стены»: первое число — пол, второе — стены.
+  if (floor === null && unassigned.length) floor = unassigned.shift()!;
+  if (walls === null && unassigned.length) walls = unassigned.shift()!;
+
+  const stop = tokens.findIndex((t, i) => isFloorWord(t) || isWallWord(t) || t === "площадь" || numbers.some((n) => n.index === i));
+  const nameWords = raw.slice(0, stop === -1 ? raw.length : stop).join(" ").replace(/[.,]+$/, "");
+  return { name: nameWords.charAt(0).toUpperCase() + nameWords.slice(1), floor, walls };
+}
