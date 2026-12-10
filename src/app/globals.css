@@ -1,26 +1,71 @@
 @import "tailwindcss";
 
+/*
+ * Дизайн-токены «Ivanof company — Смета». Единственное место, где задаются цвета.
+ * В компонентах — только токенные классы (bg-surface, text-muted, border-border …).
+ * Тёмная тема по умолчанию: «Адриатика» — глубокий морской фон, песочно-золотой акцент.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+
+  --background: #0c1519;
+  --surface: #13222a;
+  --surface-hover: #1a2c35;
+  --bar: #0f1b20;
+  --foreground: #eef2f0;
+  --muted: #9db0b5;
+  --border: #22363f;
+  --border-strong: #33494f;
+  --accent: #d9b57c;
+  --accent-hover: #e8cb9a;
+  --accent-foreground: #0c1519;
+  --accent-soft: #d9b57c24;
+  --danger: #e2846a;
+  --chip-active: #eef2f0;
+  --chip-active-foreground: #0c1519;
+  /* «Бумага» сметы для клиента */
+  --paper: #f5f1ea;
+  --paper-foreground: #17201f;
+  --paper-muted: #525e5b;
+  --paper-border: #d3ccbf;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-bar: var(--bar);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-chip-active: var(--chip-active);
+  --color-chip-active-foreground: var(--chip-active-foreground);
+  --color-paper: var(--paper);
+  --color-paper-foreground: var(--paper-foreground);
+  --color-paper-muted: var(--paper-muted);
+  --color-paper-border: var(--paper-border);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-playfair);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Печать сметы: только документ, на белом фоне. */
+@media print {
+  :root {
+    --background: #ffffff;
+    --foreground: #000000;
+  }
+  .print-hidden {
+    display: none !important;
+  }
 }
